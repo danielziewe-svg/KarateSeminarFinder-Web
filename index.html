@@ -6,73 +6,197 @@
   <title>Karate-Lehrgänge</title>
   <style>
     body { margin: 0; background: #f4f1ed; color: #171717; font-family: Arial, Helvetica, sans-serif; }
+    button, a { font: inherit; }
+    [hidden] { display: none !important; }
     .shell { width: 100%; padding: 28px 12px; box-sizing: border-box; }
-    .page { width: 100%; max-width: 760px; margin: 0 auto; background: #ffffff; border-top: 8px solid #b51f2e; }
+    .page { width: 100%; max-width: 1080px; margin: 0 auto; overflow: hidden; background: #ffffff; border-top: 8px solid #b51f2e; border-radius: 10px; box-shadow: 0 16px 40px rgba(37, 25, 20, 0.08); }
     .header { padding: 30px; border-bottom: 1px solid #ded8d2; }
     .eyebrow { color: #b51f2e; font-size: 13px; font-weight: bold; letter-spacing: 1.2px; text-transform: uppercase; }
-    h1 { margin: 8px 0; font-size: 30px; }
-    .intro { color: #59534e; line-height: 1.55; }
-    .content { padding: 12px 30px 30px; }
-    .card { margin: 18px 0; padding: 22px; border: 1px solid #ded8d2; border-left: 5px solid #b51f2e; border-radius: 6px; }
-    .meta { color: #6d655f; font-size: 14px; }
+    h1 { margin: 8px 0; font-size: 34px; }
+    h2 { margin: 8px 0 4px; }
+    .intro, .section-intro { color: #59534e; line-height: 1.55; }
+    .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 10px; background: #ded8d2; }
+    .tab-button { padding: 14px 18px; border: 0; border-radius: 8px; background: transparent; color: #171717; font-weight: bold; cursor: pointer; }
+    .tab-button[aria-selected="true"] { background: #ffffff; color: #a7192b; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); }
+    .content { padding: 24px 30px 30px; }
+    .section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    .count { flex: 0 0 auto; padding: 8px 12px; border-radius: 999px; background: #f4f1ed; font-weight: bold; }
+    .map { position: relative; width: 100%; height: 470px; margin-bottom: 24px; overflow: hidden; background: #f7f7f7; border: 1px solid #d8d1cb; border-radius: 10px; }
+    .map-fallback { position: absolute; z-index: 2; inset: 18px auto auto 18px; max-width: 360px; margin: 0; padding: 10px 12px; background: rgba(255, 255, 255, 0.94); border-radius: 6px; color: #171717; }
+    .map-legend { margin: -12px 0 24px; color: #59534e; font-size: 14px; }
+    .event-list { display: grid; gap: 14px; }
+    .event-card, .newsletter-card { border: 1px solid #ded8d2; border-left: 5px solid #b51f2e; border-radius: 8px; background: #ffffff; }
+    .event-card summary { display: grid; grid-template-columns: minmax(120px, 0.7fr) minmax(240px, 2fr) minmax(170px, 1fr); gap: 14px; align-items: center; padding: 18px; cursor: pointer; }
+    .event-card-body, .newsletter-card { padding: 20px; }
+    .event-card[open] summary { border-bottom: 1px solid #ded8d2; }
+    .event-date, .meta { color: #6d655f; font-size: 14px; }
+    .event-location { color: #59534e; font-size: 14px; }
     .badge { display: inline-block; margin-right: 8px; padding: 4px 8px; color: #ffffff; background: #b51f2e; border-radius: 999px; font-size: 12px; font-weight: bold; }
-    .warning { margin: 12px 0; padding: 10px; background: #fff1d6; border: 1px solid #d49b27; }
+    .warning, .notice { margin: 12px 0; padding: 10px; background: #fff1d6; border: 1px solid #d49b27; }
     .reason { color: #59534e; font-size: 14px; }
+    .facts { display: grid; grid-template-columns: minmax(130px, 0.35fr) minmax(200px, 1fr); margin: 16px 0; }
+    .facts dt, .facts dd { margin: 0; padding: 8px 10px; border-bottom: 1px solid #ece8e4; }
+    .facts dt { font-weight: bold; }
     .button { display: inline-block; margin-top: 12px; padding: 11px 16px; color: #ffffff !important; background: #b51f2e; border-radius: 4px; text-decoration: none; font-weight: bold; }
     .footer { padding: 20px 30px; color: #6d655f; background: #f7f5f2; font-size: 12px; }
-    @media (max-width: 600px) { .header, .content { padding-left: 18px; padding-right: 18px; } h1 { font-size: 25px; } }
+    .maplibregl-popup-content { color: #171717; line-height: 1.45; }
+    @media (max-width: 760px) { .header, .content { padding-left: 18px; padding-right: 18px; } h1 { font-size: 28px; } .section-heading { display: block; } .count { display: inline-block; margin-top: 8px; } .event-card summary { grid-template-columns: 1fr; gap: 6px; } .facts { grid-template-columns: 1fr; } .facts dd { padding-top: 0; } }
   </style>
-</head>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.20.0/dist/maplibre-gl.css"></head>
 <body>
   <div class="shell">
     <main class="page">
       <header class="header">
         <div class="eyebrow">VfL Traben-Trarbach · Karate</div>
         <h1>Lehrgänge der nächsten sechs Monate</h1>
-        <p class="intro">Ausgewählte Präsenz-Lehrgänge für erwachsene Karateka im Umkreis von 300 km. Bitte prüfe vor der Anmeldung immer die verlinkte Originalausschreibung.</p>
+        <p class="intro">Ausgewählte Präsenz-Lehrgänge für erwachsene Karateka. Die Karte zeigt Einträge bis 300 km; bitte prüfe vor der Anmeldung immer die verlinkte Originalausschreibung.</p>
       </header>
-      <section class="content">
-            <article class="card">
-              <div><span class="badge">Neu</span><span class="meta">28.11.2026</span></div>
-              <h2>DAN-Prüfung - Shotokan</h2>
-              <p class="meta">Ort: Ruhalmstr. 5, 91301 Forchheim</p>
-              
-              <p>Shotokan-Lehrgang in Forchheim am 28.11.2026 mit Kihon, Kata, Kumite und Bunkai in Gruppen nach Graduierung. Anschließend finden Kyū- und Dan-Prüfungen statt.</p>
-              <p><strong>Anmeldung:</strong> Teilnahme: , auch als Zuschauer bedeutet Einverständnis</p>
-              <p class="reason"><strong>Warum aufgenommen:</strong> Trotz des Prüfungstitels ist ein eigenständiger Präsenzlehrgang mit Bunkai und Kumite ausgeschrieben. Der Schwerpunkt liegt auf dem Prüfungsprogramm.</p>
-              <a class="button" href="https://www.karate.de/de-wAssets/docs/termine/2026/28.11.2026-Forchheim-Shotokan.pdf" target="_blank" rel="noopener noreferrer">Direkte Ausschreibung öffnen</a>
-            </article>
-            <article class="card">
-              <div><span class="meta">28.11.2026</span></div>
-              <h2>Karatepraxis-Group-Seminar mit Chr. Wedewardt in Lindlar</h2>
-              <p class="meta">Carola-Lob-Weg, Deutschland</p>
-              
-              <p>Karatepraxis-Group-Seminar mit Christian Wedewardt am 28.11.2026 in Lindlar.</p>
-              <p><strong>Anmeldung:</strong> Anmeldeinformationen stehen in der verlinkten Ausschreibung.</p>
-              <p class="reason"><strong>Warum aufgenommen:</strong> Präsenzseminar aus einer zugelassenen Themenquelle; konkrete Trainingsinhalte sind nicht genannt.</p>
-              
-            </article>
-            <article class="card">
+      <nav class="tabs" aria-label="Öffentliche Ansichten">
+        <button class="tab-button" type="button" data-tab-target="map-view" aria-controls="map-view" aria-selected="true">Karte bis 300 km</button>
+        <button class="tab-button" type="button" data-tab-target="newsletter-view" aria-controls="newsletter-view" aria-selected="false">Newsletter</button>
+      </nav>
+      <section id="map-view" class="content" role="tabpanel">
+        <div class="section-heading">
+          <div><span class="eyebrow">Region</span><h2>Lehrgänge in erreichbarer Nähe</h2><p class="section-intro">Rote Punkte markieren die bekannten Veranstaltungsorte.</p></div>
+          <span class="count">7 Einträge</span>
+        </div>
+        <div id="event-map" class="map" role="region" aria-label="Interaktive Karte der Lehrgänge"><p id="map-fallback" class="map-fallback">Die Karte wird geladen. Die vollständigen Lehrgangsdaten stehen zusätzlich direkt darunter.</p></div>
+        <p class="map-legend">Kartenhintergrund: OpenFreeMap · Kartendaten: OpenStreetMap</p>
+        <div class="event-list">
+            <details class="event-card">
+              <summary><span><span class="event-date">12.12.2026</span></span><strong>Bunkai Spezial mit Marcus Gutzmer und Christoph offen in Worms</strong><span class="event-location">Von-Steuben-Straße 11, 67549 Worms</span></summary>
+              <div class="event-card-body">
+
+                <p>Bunkai-Speziallehrgang mit Marcus Gutzmer und Christoph Offen am 12.12.2026 in Worms. Anschließend finden Kyū- und Dan-Prüfungen statt.</p>
+                <p class="reason"><strong>Warum aufgenommen:</strong> Der eigenständige Bunkai-Lehrgang hat mit der Abwehr von Stockangriffen einen ausdrücklich benannten Selbstverteidigungsschwerpunkt.</p>
+                <dl class="facts">
+                  <dt>Luftlinie</dt><dd>95 km</dd>
+                  <dt>Autostrecke</dt><dd>127 km</dd>
+                  <dt>Fahrtzeit</dt><dd>ca. 72 Minuten</dd>
+                  <dt>Anmeldung</dt><dd>E-Mail: christoph.offen@karate-dojo-ryushinkan.de</dd>
+                </dl>
+                <a class="button" href="https://rkv-karate.de/framework/custom_data/cas-filemanager/Lehrg%C3%A4nge/Bunkai_Special_Course_12122026.pdf" target="_blank" rel="noopener noreferrer">Direkte Ausschreibung öffnen</a>
+              </div>
+            </details>
+            <details class="event-card">
+              <summary><span><span class="event-date">24.01.2027</span></span><strong>Lehrgang am So. den 24.01.2027 in Landau mit Jürgen Kestner und Marcus Gutzmer</strong><span class="event-location">Landau</span></summary>
+              <div class="event-card-body">
+                <p class="notice"><strong>Nicht erneut bestätigt – bitte die Ausschreibung vor der Anmeldung prüfen.</strong></p>
+                <p>Lehrgang mit Jürgen Kestner und Marcus Gutzmer am 24.01.2027 in Landau.</p>
+                <p class="reason"><strong>Warum aufgenommen:</strong> Karatelehrgang vor Ort mit zwei benannten Lehrenden, aber ohne ausgewiesenen Trainingsschwerpunkt.</p>
+                <dl class="facts">
+                  <dt>Luftlinie</dt><dd>110 km</dd>
+                  <dt>Autostrecke</dt><dd>175 km</dd>
+                  <dt>Fahrtzeit</dt><dd>ca. 99 Minuten</dd>
+                  <dt>Anmeldung</dt><dd>Anmeldeinformationen stehen in der verlinkten Ausschreibung.</dd>
+                </dl>
+                <a class="button" href="https://rkv-karate.de/framework/custom_data/cas-filemanager/Lehrg%C3%A4nge/20270124_Kata_SV_ASV_Landau.pdf" target="_blank" rel="noopener noreferrer">Direkte Ausschreibung öffnen</a>
+              </div>
+            </details>
+            <details class="event-card">
+              <summary><span><span class="event-date">24.01.2027</span></span><strong>Lehrgang mit Jürgen Kestner und Marcus Gutzmer in Landau</strong><span class="event-location">76829 Landau</span></summary>
+              <div class="event-card-body">
+
+                <p>Kata- und Selbstverteidigungslehrgang mit Marcus Gutzmer und Jürgen Kestner am 24.01.2027 in Landau. Neben einer Kinder-Kataeinheit sind Einheiten für alle sowie für Kyū- und Dan-Grade vorgesehen.</p>
+                <p class="reason"><strong>Warum aufgenommen:</strong> Der Lehrgang bietet neben Kata eigene Selbstverteidigungseinheiten und ist nicht auf Kinder beschränkt.</p>
+                <dl class="facts">
+                  <dt>Luftlinie</dt><dd>110 km</dd>
+                  <dt>Autostrecke</dt><dd>179 km</dd>
+                  <dt>Fahrtzeit</dt><dd>ca. 100 Minuten</dd>
+                  <dt>Anmeldung</dt><dd>E-Mail: mgutzmer@web.de · Telefon: 01708042120</dd>
+                </dl>
+                <a class="button" href="https://rkv-karate.de/framework/custom_data/cas-filemanager/Lehrg%C3%A4nge/20270124_Kata_SV_ASV_Landau.pdf" target="_blank" rel="noopener noreferrer">Direkte Ausschreibung öffnen</a>
+              </div>
+            </details>
+            <details class="event-card">
+              <summary><span><span class="event-date">20.02.2027</span></span><strong>Selbstverteidigungs-Lehrgang mit Jürgen Kestner am 20.02.2027 &amp; SOK-Dan- Prüfung in Daun</strong><span class="event-location">54550 DAUN</span></summary>
+              <div class="event-card-body">
+
+                <p>Selbstverteidigungslehrgang mit Jürgen Kestner am 20.02.2027 in Daun, offen für Teilnehmende ab 14 Jahren. Anschließend finden Kyū- und SOK-Dan-Prüfungen statt.</p>
+                <p class="reason"><strong>Warum aufgenommen:</strong> Selbstverteidigung ist das Hauptthema des eigenständigen Lehrgangs. Erwachsene können unabhängig von Graduierung, Stilrichtung und Verband teilnehmen.</p>
+                <dl class="facts">
+                  <dt>Luftlinie</dt><dd>36 km</dd>
+                  <dt>Autostrecke</dt><dd>61 km</dd>
+                  <dt>Fahrtzeit</dt><dd>ca. 46 Minuten</dd>
+                  <dt>Anmeldung</dt><dd>E-Mail: info@karate-vulkaneifel.de</dd>
+                </dl>
+                <a class="button" href="https://rkv-karate.de/framework/custom_data/cas-filemanager/Lehrg%C3%A4nge/2027_02_20_LG_J.kestner.pdf" target="_blank" rel="noopener noreferrer">Direkte Ausschreibung öffnen</a>
+              </div>
+            </details>
+            <details class="event-card">
+              <summary><span><span class="badge">Neu</span><span class="event-date">28.02.2027</span></span><strong>Prüfer:innen Lehrgang Goju-Ryu</strong><span class="event-location">Turnverein Jahn-Rheine 1885 e. v., Germanenallee 4 (Navi: Kruppstr.), 48429, Rheine</span></summary>
+              <div class="event-card-body">
+
+                <p>Goju-Ryu-Pflichtlehrgang zur Verlängerung oder Neuerteilung der Prüferlizenz am 28.02.2027 in Rheine. Auf dem Programm stehen Prüfungswesen, Kihon, Kata, Bunkai und Partnerformen.</p>
+                <p class="reason"><strong>Warum aufgenommen:</strong> Kata-Bunkai und Partnerformen sind Teil des Praxisprogramms. Der Lehrgang dient jedoch der Prüferlizenz und richtet sich nur an Prüfende und Lizenzanwärter:innen im Goju-Ryu.</p>
+                <dl class="facts">
+                  <dt>Luftlinie</dt><dd>261 km</dd>
+                  <dt>Autostrecke</dt><dd>357 km</dd>
+                  <dt>Fahrtzeit</dt><dd>ca. 218 Minuten</dd>
+                  <dt>Anmeldung</dt><dd>Preis: 20,00 € · Teilnahme: Goju-Ryu Prüfer:innen und Neuanwärter:innen · Anmeldeschluss: 12.02.2027</dd>
+                </dl>
+                <a class="button" href="https://karate.nrw/termin/prueferinnen-lehrgang-goju-ryu-5/" target="_blank" rel="noopener noreferrer">Direkte Ausschreibung öffnen</a>
+              </div>
+            </details>
+            <details class="event-card">
+              <summary><span><span class="event-date">13.03.2027</span></span><strong>Karatepraxis LG mit Christian Wedewardt &amp; Dr. Michael Fuchs in Giesen</strong><span class="event-location">Giesen, Deutschland</span></summary>
+              <div class="event-card-body">
+
+                <p>Lehrgang mit Christian Wedewardt und Dr. Michael Fuchs am 13.03.2027 in Giesen.</p>
+                <p class="reason"><strong>Warum aufgenommen:</strong> Der Karatepraxis-Lehrgang ist plausibel relevant, nennt aber keine konkreten Trainingsinhalte.</p>
+                <dl class="facts">
+                  <dt>Luftlinie</dt><dd>139 km</dd>
+                  <dt>Autostrecke</dt><dd>174 km</dd>
+                  <dt>Fahrtzeit</dt><dd>ca. 118 Minuten</dd>
+                  <dt>Anmeldung</dt><dd>Anmeldeinformationen stehen in der verlinkten Ausschreibung.</dd>
+                </dl>
+
+              </div>
+            </details>
+            <details class="event-card">
+              <summary><span><span class="event-date">20.03.2027</span></span><strong>2. Internationales Karatepraxis-Group-Seminar with Christian Wedewardt, Les Bubka, Don Came &amp; Marcel Morton in Frechen</strong><span class="event-location">Lindenstraße 101, Deutschland</span></summary>
+              <div class="event-card-body">
+
+                <p>Zweites internationales Karatepraxis-Group-Seminar mit Christian Wedewardt, Les Bubka, Don Came und Marcel Morton am 20.03.2027 in Frechen.</p>
+                <p class="reason"><strong>Warum aufgenommen:</strong> Das Präsenzseminar stammt aus einer zugelassenen Themenquelle; konkrete Themen oder Übungseinheiten fehlen.</p>
+                <dl class="facts">
+                  <dt>Luftlinie</dt><dd>110 km</dd>
+                  <dt>Autostrecke</dt><dd>155 km</dd>
+                  <dt>Fahrtzeit</dt><dd>ca. 103 Minuten</dd>
+                  <dt>Anmeldung</dt><dd>Anmeldeinformationen stehen in der verlinkten Ausschreibung.</dd>
+                </dl>
+
+              </div>
+            </details>
+        </div>
+      </section>
+      <section id="newsletter-view" class="content" role="tabpanel">
+        <div class="section-heading">
+          <div><span class="eyebrow">Fertige Ausgabe</span><h2>Newsletter-Inhalt</h2><p class="section-intro">Enthält auch relevante Einträge mit unklarem Ort und entsprechendem Hinweis.</p></div>
+          <span class="count">14 Einträge</span>
+        </div>
+        <div class="event-list">
+            <article class="newsletter-card">
               <div><span class="meta">12.12.2026</span></div>
               <h2>Bunkai Spezial mit Marcus Gutzmer und Christoph offen in Worms</h2>
               <p class="meta">Von-Steuben-Straße 11, 67549 Worms</p>
-              
+
               <p>Bunkai-Speziallehrgang mit Marcus Gutzmer und Christoph Offen am 12.12.2026 in Worms. Anschließend finden Kyū- und Dan-Prüfungen statt.</p>
               <p><strong>Anmeldung:</strong> E-Mail: christoph.offen@karate-dojo-ryushinkan.de</p>
               <p class="reason"><strong>Warum aufgenommen:</strong> Der eigenständige Bunkai-Lehrgang hat mit der Abwehr von Stockangriffen einen ausdrücklich benannten Selbstverteidigungsschwerpunkt.</p>
               <a class="button" href="https://rkv-karate.de/framework/custom_data/cas-filemanager/Lehrg%C3%A4nge/Bunkai_Special_Course_12122026.pdf" target="_blank" rel="noopener noreferrer">Direkte Ausschreibung öffnen</a>
             </article>
-            <article class="card">
+            <article class="newsletter-card">
               <div><span class="meta">16.01.2027</span></div>
               <h2>Karatepraxis Heian-Kata-System Bunkai Ausbildung Modul 1 Heian Shodan bis Nidan (Nur für angemeldete Teilnehmer)</h2>
               <p class="meta">Karate-Praxis-Zentrum, Deutschland – Ort bitte in der Ausschreibung prüfen.</p>
-              
+
               <p>Bunkai-Ausbildung zu Heian Shodan und Heian Nidan am 16.01.2027 im Karate-Praxis-Zentrum, nur für angemeldete Teilnehmende.</p>
               <p><strong>Anmeldung:</strong> Anmeldeinformationen stehen in der verlinkten Ausschreibung.</p>
               <p class="reason"><strong>Warum aufgenommen:</strong> Das Ausbildungsmodul hat einen klaren fachlichen Schwerpunkt auf der Anwendung zweier Heian-Kata.</p>
-              
+
             </article>
-            <article class="card">
+            <article class="newsletter-card">
               <div><span class="meta">24.01.2027</span></div>
               <h2>Lehrgang am So. den 24.01.2027 in Landau mit Jürgen Kestner und Marcus Gutzmer</h2>
               <p class="meta">Landau</p>
@@ -82,27 +206,27 @@
               <p class="reason"><strong>Warum aufgenommen:</strong> Karatelehrgang vor Ort mit zwei benannten Lehrenden, aber ohne ausgewiesenen Trainingsschwerpunkt.</p>
               <a class="button" href="https://rkv-karate.de/framework/custom_data/cas-filemanager/Lehrg%C3%A4nge/20270124_Kata_SV_ASV_Landau.pdf" target="_blank" rel="noopener noreferrer">Direkte Ausschreibung öffnen</a>
             </article>
-            <article class="card">
+            <article class="newsletter-card">
               <div><span class="meta">24.01.2027</span></div>
               <h2>Lehrgang mit Jürgen Kestner und Marcus Gutzmer in Landau</h2>
               <p class="meta">76829 Landau</p>
-              
+
               <p>Kata- und Selbstverteidigungslehrgang mit Marcus Gutzmer und Jürgen Kestner am 24.01.2027 in Landau. Neben einer Kinder-Kataeinheit sind Einheiten für alle sowie für Kyū- und Dan-Grade vorgesehen.</p>
               <p><strong>Anmeldung:</strong> E-Mail: mgutzmer@web.de · Telefon: 01708042120</p>
               <p class="reason"><strong>Warum aufgenommen:</strong> Der Lehrgang bietet neben Kata eigene Selbstverteidigungseinheiten und ist nicht auf Kinder beschränkt.</p>
               <a class="button" href="https://rkv-karate.de/framework/custom_data/cas-filemanager/Lehrg%C3%A4nge/20270124_Kata_SV_ASV_Landau.pdf" target="_blank" rel="noopener noreferrer">Direkte Ausschreibung öffnen</a>
             </article>
-            <article class="card">
+            <article class="newsletter-card">
               <div><span class="meta">20.02.2027</span></div>
               <h2>Karatepraxis Seminar with Les Bubka, Brian Bates and Christian Wedewardt in UK</h2>
               <p class="meta">UK – Ort bitte in der Ausschreibung prüfen.</p>
-              
+
               <p>Seminar mit Les Bubka, Brian Bates und Christian Wedewardt am 20.02.2027 im Vereinigten Königreich.</p>
               <p><strong>Anmeldung:</strong> Anmeldeinformationen stehen in der verlinkten Ausschreibung.</p>
               <p class="reason"><strong>Warum aufgenommen:</strong> Karatepraxis-Seminar aus einer zugelassenen Themenquelle; das konkrete Trainingsprogramm ist nicht angegeben.</p>
-              
+
             </article>
-            <article class="card">
+            <article class="newsletter-card">
               <div><span class="meta">20.02.2027</span></div>
               <h2>Selbstverteidigungs-Lehrgang am 20.02.2027 mit SOK-Dan- Prüfungen in Daun</h2>
               <p class="meta">Daun Details Selbstverteidigungs-Lehrgang – Ort bitte in der Ausschreibung prüfen.</p>
@@ -112,89 +236,158 @@
               <p class="reason"><strong>Warum aufgenommen:</strong> Der Selbstverteidigungslehrgang hat mit den begleitenden SOK-Dan-Prüfungen einen erkennbaren Karatebezug.</p>
               <a class="button" href="https://rkv-karate.de/framework/custom_data/cas-filemanager/Lehrg%C3%A4nge/2027_02_20_LG_J.kestner.pdf" target="_blank" rel="noopener noreferrer">Direkte Ausschreibung öffnen</a>
             </article>
-            <article class="card">
+            <article class="newsletter-card">
               <div><span class="meta">20.02.2027</span></div>
               <h2>Selbstverteidigungs-Lehrgang mit Jürgen Kestner am 20.02.2027 &amp; SOK-Dan- Prüfung in Daun</h2>
               <p class="meta">54550 DAUN</p>
-              
+
               <p>Selbstverteidigungslehrgang mit Jürgen Kestner am 20.02.2027 in Daun, offen für Teilnehmende ab 14 Jahren. Anschließend finden Kyū- und SOK-Dan-Prüfungen statt.</p>
               <p><strong>Anmeldung:</strong> E-Mail: info@karate-vulkaneifel.de</p>
               <p class="reason"><strong>Warum aufgenommen:</strong> Selbstverteidigung ist das Hauptthema des eigenständigen Lehrgangs. Erwachsene können unabhängig von Graduierung, Stilrichtung und Verband teilnehmen.</p>
               <a class="button" href="https://rkv-karate.de/framework/custom_data/cas-filemanager/Lehrg%C3%A4nge/2027_02_20_LG_J.kestner.pdf" target="_blank" rel="noopener noreferrer">Direkte Ausschreibung öffnen</a>
             </article>
-            <article class="card">
+            <article class="newsletter-card">
               <div><span class="badge">Neu</span><span class="meta">28.02.2027</span></div>
               <h2>Prüfer:innen Lehrgang Goju-Ryu</h2>
               <p class="meta">Turnverein Jahn-Rheine 1885 e. v., Germanenallee 4 (Navi: Kruppstr.), 48429, Rheine</p>
-              
+
               <p>Goju-Ryu-Pflichtlehrgang zur Verlängerung oder Neuerteilung der Prüferlizenz am 28.02.2027 in Rheine. Auf dem Programm stehen Prüfungswesen, Kihon, Kata, Bunkai und Partnerformen.</p>
               <p><strong>Anmeldung:</strong> Preis: 20,00 € · Teilnahme: Goju-Ryu Prüfer:innen und Neuanwärter:innen · Anmeldeschluss: 12.02.2027</p>
               <p class="reason"><strong>Warum aufgenommen:</strong> Kata-Bunkai und Partnerformen sind Teil des Praxisprogramms. Der Lehrgang dient jedoch der Prüferlizenz und richtet sich nur an Prüfende und Lizenzanwärter:innen im Goju-Ryu.</p>
               <a class="button" href="https://karate.nrw/termin/prueferinnen-lehrgang-goju-ryu-5/" target="_blank" rel="noopener noreferrer">Direkte Ausschreibung öffnen</a>
             </article>
-            <article class="card">
+            <article class="newsletter-card">
               <div><span class="meta">13.03.2027</span></div>
               <h2>Karatepraxis LG mit Christian Wedewardt &amp; Dr. Michael Fuchs in Giesen</h2>
               <p class="meta">Giesen, Deutschland</p>
-              
+
               <p>Lehrgang mit Christian Wedewardt und Dr. Michael Fuchs am 13.03.2027 in Giesen.</p>
               <p><strong>Anmeldung:</strong> Anmeldeinformationen stehen in der verlinkten Ausschreibung.</p>
               <p class="reason"><strong>Warum aufgenommen:</strong> Der Karatepraxis-Lehrgang ist plausibel relevant, nennt aber keine konkreten Trainingsinhalte.</p>
-              
+
             </article>
-            <article class="card">
+            <article class="newsletter-card">
               <div><span class="meta">20.03.2027</span></div>
               <h2>2. Internationales Karatepraxis-Group-Seminar with Christian Wedewardt, Les Bubka, Don Came &amp; Marcel Morton in Frechen</h2>
               <p class="meta">Lindenstraße 101, Deutschland</p>
-              
+
               <p>Zweites internationales Karatepraxis-Group-Seminar mit Christian Wedewardt, Les Bubka, Don Came und Marcel Morton am 20.03.2027 in Frechen.</p>
               <p><strong>Anmeldung:</strong> Anmeldeinformationen stehen in der verlinkten Ausschreibung.</p>
               <p class="reason"><strong>Warum aufgenommen:</strong> Das Präsenzseminar stammt aus einer zugelassenen Themenquelle; konkrete Themen oder Übungseinheiten fehlen.</p>
-              
+
             </article>
-            <article class="card">
+            <article class="newsletter-card">
               <div><span class="meta">03.04.2027</span></div>
               <h2>Karatepraxis Heian-Kata-System Bunkai Ausbildung Modul 2 Heian Sandan bis Yondan (Nur für angemeldete Teilnehmer)</h2>
               <p class="meta">Karate-Praxis-Zentrum, Deutschland – Ort bitte in der Ausschreibung prüfen.</p>
-              
+
               <p>Bunkai-Ausbildung zu Heian Sandan und Heian Yondan am 03.04.2027 im Karate-Praxis-Zentrum, nur für angemeldete Teilnehmende.</p>
               <p><strong>Anmeldung:</strong> Anmeldeinformationen stehen in der verlinkten Ausschreibung.</p>
               <p class="reason"><strong>Warum aufgenommen:</strong> Das Ausbildungsmodul bietet einen klar umrissenen Bunkai-Schwerpunkt zu zwei Heian-Kata.</p>
-              
+
             </article>
-            <article class="card">
+            <article class="newsletter-card">
               <div><span class="meta">17.04.2027</span></div>
               <h2>KARATEPRAXIS- LG mit Christian Wedewardt, und Jürgen Höller in Strausberg bei Berlin</h2>
               <p class="meta">Hegermühlen-Grundschule, Deutschland – Ort bitte in der Ausschreibung prüfen.</p>
-              
+
               <p>Karatepraxis-Lehrgang mit Christian Wedewardt und Jürgen Höller am 17.04.2027 in der Hegermühlen-Grundschule in Strausberg bei Berlin.</p>
               <p><strong>Anmeldung:</strong> Anmeldeinformationen stehen in der verlinkten Ausschreibung.</p>
               <p class="reason"><strong>Warum aufgenommen:</strong> Präsenzlehrgang aus einer zugelassenen Themenquelle; das Trainingsprogramm ist nicht näher beschrieben.</p>
-              
+
             </article>
-            <article class="card">
+            <article class="newsletter-card">
               <div><span class="meta">24.04.2027</span></div>
               <h2>Jubiläums LG in Hameln mit Marcus Gutzmer, Christian Wedewardt &amp; Michael Fuchs</h2>
               <p class="meta">Sporthalle West – Ort bitte in der Ausschreibung prüfen.</p>
-              
+
               <p>Jubiläumslehrgang mit Marcus Gutzmer, Christian Wedewardt und Michael Fuchs am 24.04.2027 in der Sporthalle West in Hameln.</p>
               <p><strong>Anmeldung:</strong> Anmeldeinformationen stehen in der verlinkten Ausschreibung.</p>
               <p class="reason"><strong>Warum aufgenommen:</strong> Der Jubiläumslehrgang ist plausibel relevant, nennt aber keinen konkreten Trainingsschwerpunkt.</p>
-              
+
             </article>
-            <article class="card">
+            <article class="newsletter-card">
               <div><span class="meta">08.05.2027</span></div>
               <h2>Jubiläums-Lehrgang im KD Mainz Bretzenheim mit Momo Abu Wahib und Christian Wedewardt</h2>
               <p class="meta">Ort nicht eindeutig angegeben – Ort bitte in der Ausschreibung prüfen.</p>
-              
+
               <p>Jubiläumslehrgang mit Momo Abu Wahib und Christian Wedewardt am 08.05.2027 im KD Mainz Bretzenheim.</p>
               <p><strong>Anmeldung:</strong> Anmeldeinformationen stehen in der verlinkten Ausschreibung.</p>
               <p class="reason"><strong>Warum aufgenommen:</strong> Der Jubiläumslehrgang stammt aus einer zugelassenen Themenquelle; konkrete Inhalte sind nicht angegeben.</p>
-              
+
             </article>
+        </div>
       </section>
-      <footer class="footer">Automatisch erstellt am 28. November 2026 um 17:30. Angaben können sich ändern; maßgeblich ist immer die Originalausschreibung.</footer>
+      <footer class="footer">Automatisch erstellt am 2. Dezember 2026 um 19:00. Angaben können sich ändern; maßgeblich ist immer die Originalausschreibung.</footer>
     </main>
   </div>
-</body>
+<script>
+    // Find every public view button.
+    const publicTabButtons = Array.from(document.querySelectorAll('[data-tab-target]'));
+    // Switch the visible panel when a visitor chooses another view.
+    for (const publicTabButton of publicTabButtons) {
+      // Attach one click handler to the current button.
+      publicTabButton.addEventListener('click', () => {
+        // Read the controlled target identifier from the button.
+        const targetId = publicTabButton.getAttribute('data-tab-target');
+        // Update every button and its corresponding panel together.
+        for (const candidateButton of publicTabButtons) {
+          // Determine whether this candidate is the selected button.
+          const isSelected = candidateButton === publicTabButton;
+          // Expose the selection state to screen readers.
+          candidateButton.setAttribute('aria-selected', String(isSelected));
+          // Resolve the candidate panel by its controlled identifier.
+          const candidatePanel = document.getElementById(candidateButton.getAttribute('data-tab-target'));
+          // Hide every non-selected panel.
+          if (candidatePanel) candidatePanel.hidden = !isSelected;
+        }
+        // Resize the map after returning from the hidden newsletter panel.
+        if (targetId === 'map-view' && window.publicSeminarMap) window.publicSeminarMap.resize();
+      });
+    }
+  </script><script type="module">
+    // Import the pinned browser map library from the public content network.
+    import { LngLatBounds, Map, Marker, NavigationControl, Popup } from 'https://cdn.jsdelivr.net/npm/maplibre-gl@6.20.0/dist/maplibre-gl.mjs';
+    // Read the JSON-escaped public seminar locations generated during the local refresh.
+    const seminarLocations = [{"title":"Bunkai Spezial mit Marcus Gutzmer und Christoph offen in Worms","date":"12.12.2026","location":"Von-Steuben-Straße 11, 67549 Worms","longitude":8.3520453,"latitude":49.6364598},{"title":"Lehrgang am So. den 24.01.2027 in Landau mit Jürgen Kestner und Marcus Gutzmer","date":"24.01.2027","location":"Landau","longitude":8.1123441,"latitude":49.1982825},{"title":"Lehrgang mit Jürgen Kestner und Marcus Gutzmer in Landau","date":"24.01.2027","location":"76829 Landau","longitude":8.094661623,"latitude":49.196538554},{"title":"Selbstverteidigungs-Lehrgang mit Jürgen Kestner am 20.02.2027 \u0026 SOK-Dan- Prüfung in Daun","date":"20.02.2027","location":"54550 DAUN","longitude":6.81429717,"latitude":50.20608391},{"title":"Prüfer:innen Lehrgang Goju-Ryu","date":"28.02.2027","location":"Turnverein Jahn-Rheine 1885 e. v., Germanenallee 4 (Navi: Kruppstr.), 48429, Rheine","longitude":7.4830441,"latitude":52.284115},{"title":"Karatepraxis LG mit Christian Wedewardt \u0026 Dr. Michael Fuchs in Giesen","date":"13.03.2027","location":"Giesen, Deutschland","longitude":9.028653,"latitude":50.1605633},{"title":"2. Internationales Karatepraxis-Group-Seminar with Christian Wedewardt, Les Bubka, Don Came \u0026 Marcel Morton in Frechen","date":"20.03.2027","location":"Lindenstraße 101, Deutschland","longitude":6.8049291,"latitude":50.9191448}];
+    // Locate the controlled map container.
+    const mapContainer = document.getElementById('event-map');
+    // Create the light key-free OpenFreeMap view centered on Traben-Trarbach.
+    const publicSeminarMap = new Map({ container: mapContainer, style: 'https://tiles.openfreemap.org/styles/positron', center: [7.1156, 49.9519], zoom: 6.5, attributionControl: true });
+    // Make the map available only for the tab resize helper.
+    window.publicSeminarMap = publicSeminarMap;
+    // Add compact zoom controls to the public map.
+    publicSeminarMap.addControl(new NavigationControl({ showCompass: false }), 'top-right');
+    // Start the visible bounds with the Traben-Trarbach reference point.
+    const publicMapBounds = new LngLatBounds([7.1156, 49.9519], [7.1156, 49.9519]);
+    // Create one safe red marker and text-only popup per public seminar.
+    for (const seminarLocation of seminarLocations) {
+      // Create a popup container without interpreting source text as HTML.
+      const popupContent = document.createElement('div');
+      // Create the bold title element.
+      const popupTitle = document.createElement('strong');
+      // Insert the title as plain text.
+      popupTitle.textContent = seminarLocation.title;
+      // Add the title to the popup.
+      popupContent.append(popupTitle);
+      // Add a line break before the date.
+      popupContent.append(document.createElement('br'));
+      // Add the date as plain text.
+      popupContent.append(document.createTextNode(seminarLocation.date));
+      // Add a line break before the location.
+      popupContent.append(document.createElement('br'));
+      // Add the location as plain text.
+      popupContent.append(document.createTextNode(seminarLocation.location));
+      // Create the requested red location marker.
+      const seminarMarker = new Marker({ color: '#b51f2e' }).setLngLat([seminarLocation.longitude, seminarLocation.latitude]).setPopup(new Popup({ offset: 24 }).setDOMContent(popupContent)).addTo(publicSeminarMap);
+      // Give the marker an understandable accessible name.
+      seminarMarker.getElement().setAttribute('aria-label', seminarLocation.title);
+      // Extend the initial view to include the marker.
+      publicMapBounds.extend([seminarLocation.longitude, seminarLocation.latitude]);
+    }
+    // Fit all markers into the laptop-friendly initial map view.
+    if (seminarLocations.length > 0) publicSeminarMap.fitBounds(publicMapBounds, { padding: 48, maxZoom: 8 });
+    // Remove the loading explanation after the background is ready.
+    publicSeminarMap.once('load', () => document.getElementById('map-fallback')?.remove());
+  </script></body>
 </html>
